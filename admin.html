@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin | EMI CHIC</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .tab-bar { display:flex; gap:8px; margin-bottom:24px; flex-wrap:wrap; }
+    .tab-btn {
+      padding:10px 18px; border-radius:12px; border:1px solid var(--border);
+      background:transparent; color:var(--muted); cursor:pointer; font-size:14px;
+      font-weight:500; transition:all .2s;
+    }
+    .tab-btn.active, .tab-btn:hover {
+      background:rgba(212,154,154,.12); color:var(--accent2);
+      border-color:rgba(212,154,154,.35);
+    }
+    .tab-panel { display:none; }
+    .tab-panel.active { display:block; }
+
+    /* KPI cards */
+    .kpi-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:24px; }
+    .kpi {
+      background:#fff; border:1px solid var(--border); border-radius:16px;
+      padding:18px 20px; box-shadow:var(--shadow);
+    }
+    .kpi__label { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+    .kpi__value { font-size:28px; font-weight:700; color:#3a2e2e; margin:6px 0 0; }
+    .kpi__sub   { font-size:12px; color:var(--muted); }
+
+    /* Chart bars */
+    .chart-wrap { background:#fff; border:1px solid var(--border); border-radius:16px; padding:20px; box-shadow:var(--shadow); }
+    .chart-title { font-size:15px; font-weight:700; color:#3a2e2e; margin:0 0 16px; }
+    .bar-chart { display:flex; align-items:flex-end; gap:10px; height:160px; padding-top:10px; }
+    .bar-col { display:flex; flex-direction:column; align-items:center; flex:1; gap:6px; height:100%; justify-content:flex-end; }
+    .bar-fill {
+      width:100%; border-radius:8px 8px 0 0;
+      background:linear-gradient(180deg,#d49a9a,#c28585);
+      transition:height .5s ease; min-height:4px;
+    }
+    .bar-label { font-size:11px; color:var(--muted); text-align:center; }
+    .bar-val   { font-size:11px; color:var(--accent2); font-weight:600; }
+
+    /* Donut */
+    .donut-wrap { position:relative; width:140px; height:140px; margin:0 auto; }
+    .donut-svg  { width:140px; height:140px; transform:rotate(-90deg); }
+    .donut-center { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); text-align:center; }
+    .donut-center strong { font-size:20px; font-weight:700; color:#3a2e2e; display:block; }
+    .donut-center span   { font-size:11px; color:var(--muted); }
+    .legend { display:grid; gap:6px; margin-top:14px; }
+    .legend-row { display:flex; align-items:center; gap:8px; font-size:13px; }
+    .legend-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+
+    /* Badges de estado */
+    .badge-paid    { background:#d4f5e2; color:#1a7a4a; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:600; }
+    .badge-pending { background:#fff3cd; color:#856404; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:600; }
+    .badge-low     { background:#fde8e8; color:#c0392b; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:600; }
+    .badge-ok      { background:#d4f5e2; color:#1a7a4a; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:600; }
+
+    @media(max-width:900px){ .kpi-grid{grid-template-columns:repeat(2,1fr)} }
+    @media(max-width:600px){ .kpi-grid{grid-template-columns:1fr 1fr} }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar__inner">
+      <a class="brand" href="index.html"><img src="assets/logo.jpg" alt="EMI CHIC" /></a>
+      <nav class="nav" aria-label="Navegación principal">
+        <a href="index.html" class="nav__link">Inicio</a>
+        <a href="servicios.html" class="nav__link">Servicios</a>
+        <a href="reservas.html" class="nav__link">Reservas</a>
+        <a href="inventario.html" class="nav__link">Inventario</a>
+        <a href="proveedores.html" class="nav__link">Proveedores</a>
+        <a href="pagos.html" class="nav__link">Pagos</a>
+        <a href="admin.html" class="nav__link is-active">Admin</a>
+      </nav>
+      <button class="nav__toggle" id="navToggle" aria-label="Abrir menú">☰</button>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="wrap">
+      <div class="pagehead" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+        <div>
+          <h1>Panel Administrativo</h1>
+          <p class="muted">Gestión completa del gabinete EMI CHIC</p>
+        </div>
+        <button id="btnLogout" class="btn btn--small btn--ghost">Cerrar sesión</button>
+      </div>
+
+      <!-- TABS -->
+      <div class="tab-bar">
+        <button class="tab-btn active" data-tab="dashboard">📊 Dashboard</button>
+        <button class="tab-btn" data-tab="servicios">✂️ Servicios</button>
+        <button class="tab-btn" data-tab="reservas">📅 Reservas</button>
+        <button class="tab-btn" data-tab="reportes">📈 Reportes</button>
+      </div>
+
+      <!-- TAB: DASHBOARD -->
+      <div class="tab-panel active" id="tab-dashboard">
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:20px;align-items:start">
+          <div class="chart-wrap">
+            <p class="chart-title">Ingresos por servicio (USD)</p>
+            <div class="bar-chart" id="barChart"></div>
+          </div>
+          <div class="chart-wrap">
+            <p class="chart-title">Métodos de pago</p>
+            <div class="donut-wrap" id="donutWrap">
+              <svg class="donut-svg" viewBox="0 0 36 36" id="donutSvg"></svg>
+              <div class="donut-center"><strong id="donutTotal">$0</strong><span>Total</span></div>
+            </div>
+            <div class="legend" id="donutLegend"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:20px" id="alertasStock">
+          <p class="chart-title">⚠️ Alertas de stock bajo</p>
+          <div id="stockAlerts"></div>
+        </div>
+      </div>
+
+      <!-- TAB: SERVICIOS -->
+      <div class="tab-panel" id="tab-servicios">
+        <div class="split">
+          <section class="card">
+            <h2 class="h3">Agregar servicio</h2>
+            <form class="form" id="serviceForm">
+              <label>Nombre del servicio
+                <input required name="nombre" placeholder="Ej: Manicura semipermanente"/>
+              </label>
+              <div class="row2">
+                <label>Categoría
+                  <input required name="categoria" placeholder="Ej: Uñas / Cabello"/>
+                </label>
+                <label>Precio (USD)
+                  <input required type="number" step="0.01" name="precio" placeholder="Ej: 10.00"/>
+                </label>
+              </div>
+              <label>Duración (min)
+                <input required type="number" name="duracion" placeholder="Ej: 60"/>
+              </label>
+              <label>Descripción
+                <textarea required name="descripcion" rows="3" placeholder="Breve detalle del servicio"></textarea>
+              </label>
+              <button class="btn" type="submit">Guardar servicio</button>
+              <p class="fine" id="serviceMsg" aria-live="polite"></p>
+            </form>
+          </section>
+          <section class="card">
+            <h2 class="h3">Servicios registrados</h2>
+            <div class="listbox" id="serviceAdminList"></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- TAB: RESERVAS -->
+      <div class="tab-panel" id="tab-reservas">
+        <div class="card">
+          <div class="cta">
+            <button class="btn btn--ghost btn--small" id="refreshBookings">Actualizar</button>
+            <button class="btn btn--small" id="exportCSV">Exportar CSV</button>
+          </div>
+          <div class="listbox" id="bookingAdminList"></div>
+          <p class="fine">El CSV sirve como evidencia para tu entrega.</p>
+        </div>
+      </div>
+
+      <!-- TAB: REPORTES -->
+      <div class="tab-panel" id="tab-reportes">
+        <div class="card" style="margin-bottom:20px">
+          <h2 class="h3">Resumen de ingresos</h2>
+          <div id="reporteSummary" style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:12px"></div>
+        </div>
+        <div class="card" style="margin-bottom:20px">
+          <h2 class="h3">Desglose por servicio</h2>
+          <div id="reporteServicios" class="listbox"></div>
+        </div>
+        <div class="cta">
+          <button class="btn btn--ghost btn--small" id="exportPayCSV">Exportar pagos CSV</button>
+          <button class="btn btn--small" id="exportInvCSV">Exportar inventario CSV</button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer__inner">
+      <span>© 2026 EMI CHIC</span>
+      <span class="muted">Panel Administrativo</span>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/store.js"></script>
+  <script>
+  // Guard
+  const _u = sessionStorage.getItem('emiUser');
+  if(!_u){ window.location.href='login.html'; }
+  else {
+    const parsed = JSON.parse(_u);
+    if(parsed.rol !== 'admin'){ window.location.href='usuario.html'; }
+  }
+  </script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Registro de Pagos | EMI CHIC</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .badge-paid   {background:#d4f5e2;color:#1a7a4a;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600}
+    .badge-pending{background:#fff3cd;color:#856404;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600}
+    .kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px}
+    .kpi{background:#fff;border:1px solid var(--border);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow)}
+    .kpi__label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+    .kpi__value{font-size:26px;font-weight:700;color:#3a2e2e;margin:4px 0 0}
+
+    /* Modal comprobante */
+    .modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;align-items:center;justify-content:center}
+    .modal-bg.open{display:flex}
+    .modal{background:#fff;border-radius:20px;padding:0;max-width:420px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.25);overflow:hidden}
+
+    /* Comprobante estilo recibo */
+    .recibo{padding:30px;font-family:'Georgia',serif}
+    .recibo__header{text-align:center;border-bottom:2px dashed #e2d5d5;padding-bottom:20px;margin-bottom:20px}
+    .recibo__logo{font-size:26px;font-weight:700;color:#3a2e2e;letter-spacing:2px}
+    .recibo__sub{color:var(--muted);font-size:13px;margin-top:4px}
+    .recibo__badge{display:inline-block;margin-top:10px;padding:5px 16px;border-radius:999px;font-size:13px;font-weight:700}
+    .recibo__row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f5eded;font-size:14px}
+    .recibo__row:last-of-type{border-bottom:none}
+    .recibo__label{color:var(--muted)}
+    .recibo__val{font-weight:600;color:#3a2e2e}
+    .recibo__total{background:linear-gradient(135deg,#d49a9a,#c28585);color:#fff;border-radius:12px;padding:14px 20px;margin:16px 0;display:flex;justify-content:space-between;align-items:center}
+    .recibo__total span{font-size:13px;opacity:.9}
+    .recibo__total strong{font-size:22px}
+    .recibo__footer{text-align:center;font-size:12px;color:var(--muted);margin-top:16px;padding-top:14px;border-top:2px dashed #e2d5d5}
+    .recibo__actions{display:flex;gap:10px;padding:0 30px 24px}
+
+    @media print{
+      .recibo__actions,.topbar,.footer,.modal-bg > *:not(.modal){display:none!important}
+      body{background:#fff}
+      .modal-bg{position:static;background:none;display:block!important}
+      .modal{box-shadow:none;border-radius:0;max-width:100%;width:100%}
+    }
+    @media(max-width:700px){.kpi-row{grid-template-columns:1fr 1fr}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar__inner">
+      <a class="brand" href="index.html"><img src="assets/logo.jpg" alt="EMI CHIC" /></a>
+      <nav class="nav" aria-label="Navegación principal">
+        <a href="index.html" class="nav__link">Inicio</a>
+        <a href="servicios.html" class="nav__link">Servicios</a>
+        <a href="reservas.html" class="nav__link">Reservas</a>
+        <a href="inventario.html" class="nav__link">Inventario</a>
+        <a href="proveedores.html" class="nav__link">Proveedores</a>
+        <a href="pagos.html" class="nav__link is-active">Pagos</a>
+        <a href="admin.html" class="nav__link">Admin</a>
+      </nav>
+      <button class="nav__toggle" id="navToggle" aria-label="Abrir menú">☰</button>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="wrap">
+      <div class="pagehead">
+        <h1>Registro de Pagos</h1>
+        <p class="muted">Control de ingresos y estado de cobros.</p>
+      </div>
+
+      <div class="kpi-row" id="pagoKpis"></div>
+
+      <div class="split">
+        <section class="card">
+          <h2 class="h3">Registrar pago</h2>
+          <form class="form" id="pagoForm">
+            <label>Cliente
+              <input required name="cliente" placeholder="Nombre del cliente"/>
+            </label>
+            <label>Servicio
+              <select required name="servicio" id="pagoServicio"></select>
+            </label>
+            <div class="row2">
+              <label>Monto (USD)
+                <input required type="number" step="0.01" name="monto" id="pagoMonto" placeholder="0.00"/>
+              </label>
+              <label>Método
+                <select required name="metodo">
+                  <option>Efectivo</option>
+                  <option>Transferencia</option>
+                  <option>Tarjeta</option>
+                </select>
+              </label>
+            </div>
+            <div class="row2">
+              <label>Estado
+                <select required name="estado">
+                  <option>Pagado</option>
+                  <option>Pendiente</option>
+                </select>
+              </label>
+              <label>Fecha
+                <input required type="date" name="fecha" id="pagoFecha"/>
+              </label>
+            </div>
+            <label>Nota (opcional)
+              <input name="nota" placeholder="Ej: Abonó $10, pago parcial..."/>
+            </label>
+            <button class="btn" type="submit">Guardar pago</button>
+            <p class="fine" id="pagoMsg" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <section class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <h2 class="h3" style="margin:0">Historial</h2>
+            <button class="btn btn--small" id="exportPagos">Exportar CSV</button>
+          </div>
+          <div class="listbox" id="pagosList"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal comprobante -->
+  <div class="modal-bg" id="modalBg">
+    <div class="modal">
+      <div class="recibo" id="reciboContent"></div>
+      <div class="recibo__actions">
+        <button class="btn btn--small" onclick="window.print()" style="flex:1">🖨️ Imprimir</button>
+        <button class="btn btn--ghost btn--small" id="btnCerrarRecibo" style="flex:1">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="wrap footer__inner">
+      <span>© 2026 EMI CHIC</span>
+      <span class="muted">Registro de Pagos</span>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/store.js"></script>
+  <script>
+  const _u = sessionStorage.getItem('emiUser');
+  if(!_u){ window.location.href='login.html'; }
+  else if(JSON.parse(_u).rol!=='admin'){ window.location.href=JSON.parse(_u).rol==='estilista'?'estilista.html':'usuario.html'; }
+
+  (function(){
+    const modalBg = document.getElementById('modalBg');
+    document.getElementById('btnCerrarRecibo')?.addEventListener('click',()=>modalBg.classList.remove('open'));
+    modalBg.addEventListener('click',e=>{ if(e.target===modalBg) modalBg.classList.remove('open'); });
+
+    // Fecha hoy
+    const f=document.getElementById('pagoFecha');
+    if(f){ const d=new Date();const p=n=>String(n).padStart(2,'0');f.value=`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; }
+
+    // Fill servicios
+    const sel=document.getElementById('pagoServicio');
+    const montoEl=document.getElementById('pagoMonto');
+    function fillServices(){
+      if(!sel) return;
+      sel.innerHTML=Store.getServices().map(s=>`<option value="${s.nombre}" data-precio="${s.precio}">${s.nombre} — $${Number(s.precio).toFixed(2)}</option>`).join('');
+      const upd=()=>{ const o=sel.options[sel.selectedIndex]; if(o&&montoEl) montoEl.value=parseFloat(o.dataset.precio).toFixed(2); };
+      sel.addEventListener('change',upd); upd();
+    }
+    fillServices();
+
+    // KPIs
+    function renderKpis(){
+      const pays=Store.getPayments();
+      const pagados=pays.filter(p=>p.estado==='Pagado').reduce((s,p)=>s+Number(p.monto),0);
+      const pend=pays.filter(p=>p.estado==='Pendiente').reduce((s,p)=>s+Number(p.monto),0);
+      const kpi=document.getElementById('pagoKpis');
+      if(kpi) kpi.innerHTML=`
+        <div class="kpi"><div class="kpi__label">Total cobrado</div><div class="kpi__value">$${pagados.toFixed(2)}</div></div>
+        <div class="kpi"><div class="kpi__label">Pendiente</div><div class="kpi__value" style="color:#c59e00">$${pend.toFixed(2)}</div></div>
+        <div class="kpi"><div class="kpi__label">Transacciones</div><div class="kpi__value">${pays.length}</div></div>`;
+    }
+
+    // Generar comprobante
+    function showRecibo(p){
+      const folio = 'EMC-' + String(p.id||'').slice(0,6).toUpperCase();
+      const isPaid = p.estado==='Pagado';
+      document.getElementById('reciboContent').innerHTML=`
+        <div class="recibo__header">
+          <div class="recibo__logo">💅 EMI CHIC</div>
+          <div class="recibo__sub">Gabinete de Belleza · Sauces 9, Guayaquil</div>
+          <div class="recibo__badge" style="background:${isPaid?'#d4f5e2':'#fff3cd'};color:${isPaid?'#1a7a4a':'#856404'}">
+            ${isPaid?'✅ PAGADO':'⏳ PENDIENTE'}
+          </div>
+        </div>
+        <div class="recibo__row"><span class="recibo__label">Folio</span><span class="recibo__val">${folio}</span></div>
+        <div class="recibo__row"><span class="recibo__label">Fecha</span><span class="recibo__val">${p.fecha}</span></div>
+        <div class="recibo__row"><span class="recibo__label">Cliente</span><span class="recibo__val">${p.cliente}</span></div>
+        <div class="recibo__row"><span class="recibo__label">Servicio</span><span class="recibo__val">${p.servicio}</span></div>
+        <div class="recibo__row"><span class="recibo__label">Método de pago</span><span class="recibo__val">${p.metodo}</span></div>
+        ${p.nota?`<div class="recibo__row"><span class="recibo__label">Nota</span><span class="recibo__val">${p.nota}</span></div>`:''}
+        <div class="recibo__total">
+          <span>TOTAL A PAGAR</span>
+          <strong>$${Number(p.monto).toFixed(2)}</strong>
+        </div>
+        <div class="recibo__footer">
+          ¡Gracias por tu visita! · EMI CHIC<br>
+          Generado: ${new Date().toLocaleString('es-EC')}
+        </div>`;
+      modalBg.classList.add('open');
+    }
+
+    // Lista
+    function renderList(){
+      const list=document.getElementById('pagosList');
+      if(!list) return;
+      const pays=Store.getPayments();
+      if(!pays.length){ list.innerHTML='<p class="muted">Sin pagos registrados.</p>'; return; }
+      list.innerHTML=pays.map(p=>`
+        <div class="item">
+          <div class="item__left">
+            <div class="item__title">${p.cliente}</div>
+            <div class="item__meta"><span class="pill">${p.servicio}</span><span class="pill">${p.metodo}</span><span class="pill">${p.fecha}</span></div>
+            ${p.nota?`<div class="item__meta">${p.nota}</div>`:''}
+          </div>
+          <div class="item__right" style="text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+            <strong style="color:var(--accent2);font-size:16px">$${Number(p.monto).toFixed(2)}</strong>
+            <span class="${p.estado==='Pagado'?'badge-paid':'badge-pending'}">${p.estado}</span>
+            <button class="btn btn--ghost btn--small" data-recibo='${JSON.stringify(p).replace(/'/g,"&#39;")}'>🧾 Comprobante</button>
+            ${p.estado==='Pendiente'?`<button class="btn btn--small" style="font-size:12px" data-confirm="${p.id}">✅ Confirmar</button>`:''}
+            <button class="btn btn--ghost btn--small" style="color:#c25;border-color:#c25;font-size:12px" data-del="${p.id}">Eliminar</button>
+          </div>
+        </div>`).join('');
+
+      list.querySelectorAll('[data-recibo]').forEach(btn=>{
+        btn.addEventListener('click',()=>{ try{ showRecibo(JSON.parse(btn.dataset.recibo)); }catch(e){} });
+      });
+      list.querySelectorAll('[data-confirm]').forEach(btn=>{
+        btn.addEventListener('click',()=>{ Store.updatePaymentStatus(btn.dataset.confirm,'Pagado'); renderList(); renderKpis(); });
+      });
+      list.querySelectorAll('[data-del]').forEach(btn=>{
+        btn.addEventListener('click',()=>{ if(confirm('¿Eliminar?')){ Store.deletePayment(btn.dataset.del); renderList(); renderKpis(); } });
+      });
+    }
+
+    // Form
+    const form=document.getElementById('pagoForm');
+    const msg=document.getElementById('pagoMsg');
+    form?.addEventListener('submit',e=>{
+      e.preventDefault();
+      const fd=new FormData(form);
+      const pago={
+        id:crypto.randomUUID(),
+        cliente:fd.get('cliente'), servicio:fd.get('servicio'),
+        monto:Number(fd.get('monto')), metodo:fd.get('metodo'),
+        estado:fd.get('estado'), fecha:fd.get('fecha'), nota:fd.get('nota')||''
+      };
+      Store.addPayment(pago);
+      if(msg){ msg.textContent='✅ Pago registrado.'; msg.style.color='#1a7a4a'; }
+      form.reset(); fillServices(); renderList(); renderKpis();
+      // Mostrar comprobante automáticamente
+      showRecibo(pago);
+    });
+
+    document.getElementById('exportPagos')?.addEventListener('click',()=>{
+      const csv=Store.exportPaymentsCSV();
+      const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+      const url=URL.createObjectURL(blob); const a=document.createElement('a');
+      a.href=url; a.download='pagos_emichic.csv';
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+
+    renderKpis(); renderList();
+  })();
+  </script>
+</body>
+</html>

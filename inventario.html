@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Inventario | EMI CHIC</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .badge-low { background:#fde8e8; color:#c0392b; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:600; }
+    .badge-ok  { background:#d4f5e2; color:#1a7a4a; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:600; }
+    .kpi-row   { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:24px; }
+    .kpi { background:#fff; border:1px solid var(--border); border-radius:16px; padding:16px 18px; box-shadow:var(--shadow); }
+    .kpi__label { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+    .kpi__value { font-size:24px; font-weight:700; color:#3a2e2e; margin:4px 0 0; }
+    .stock-bar-bg { background:#f0e8e8; border-radius:99px; height:6px; overflow:hidden; margin-top:4px; }
+    .stock-bar-fill { height:100%; border-radius:99px; transition:width .4s; }
+    @media(max-width:800px){ .kpi-row{grid-template-columns:repeat(2,1fr)} }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar__inner">
+      <a class="brand" href="index.html"><img src="assets/logo.jpg" alt="EMI CHIC" /></a>
+      <nav class="nav" aria-label="Navegación principal">
+        <a href="index.html" class="nav__link">Inicio</a>
+        <a href="servicios.html" class="nav__link">Servicios</a>
+        <a href="reservas.html" class="nav__link">Reservas</a>
+        <a href="inventario.html" class="nav__link is-active">Inventario</a>
+        <a href="proveedores.html" class="nav__link">Proveedores</a>
+        <a href="pagos.html" class="nav__link">Pagos</a>
+        <a href="admin.html" class="nav__link">Admin</a>
+      </nav>
+      <button class="nav__toggle" id="navToggle" aria-label="Abrir menú">☰</button>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="wrap">
+      <div class="pagehead">
+        <h1>Control de Inventario</h1>
+        <p class="muted">Gestión de productos y materiales del gabinete.</p>
+      </div>
+
+      <div class="kpi-row" id="invKpis"></div>
+
+      <div class="split">
+        <!-- Form agregar -->
+        <section class="card">
+          <h2 class="h3">Agregar producto</h2>
+          <form class="form" id="invForm">
+            <label>Nombre del producto
+              <input required name="nombre" placeholder="Ej: Esmalte semipermanente"/>
+            </label>
+            <div class="row2">
+              <label>Categoría
+                <input required name="categoria" placeholder="Uñas / Cabello"/>
+              </label>
+              <label>Proveedor
+                <input name="proveedor" placeholder="Ej: BeautyPro"/>
+              </label>
+            </div>
+            <div class="row2">
+              <label>Stock actual
+                <input required type="number" min="0" name="stock" placeholder="Ej: 10"/>
+              </label>
+              <label>Stock mínimo
+                <input required type="number" min="0" name="stockMin" placeholder="Ej: 3"/>
+              </label>
+            </div>
+            <label>Precio unitario (USD)
+              <input required type="number" step="0.01" name="precio" placeholder="0.00"/>
+            </label>
+            <button class="btn" type="submit">Agregar producto</button>
+            <p class="fine" id="invMsg" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <!-- Lista con edición de stock -->
+        <section class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <h2 class="h3" style="margin:0">Productos</h2>
+            <button class="btn btn--small" id="exportInv">Exportar CSV</button>
+          </div>
+          <div class="listbox" id="invList"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer__inner">
+      <span>© 2026 EMI CHIC</span>
+      <span class="muted">Control de Inventario</span>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/store.js"></script>
+  <script>
+  // Guard admin
+  const _u = sessionStorage.getItem('emiUser');
+  if(!_u){ window.location.href='login.html'; }
+  else if(JSON.parse(_u).rol !== 'admin'){ window.location.href='usuario.html'; }
+
+  (function(){
+    function renderKpis(){
+      const inv = Store.getInventory();
+      const total = inv.length;
+      const bajos = inv.filter(i=>Number(i.stock)<=Number(i.stockMin)).length;
+      const valorTotal = inv.reduce((s,i)=>s+Number(i.stock)*Number(i.precio),0);
+      const kpi = document.getElementById('invKpis');
+      if(kpi) kpi.innerHTML = `
+        <div class="kpi"><div class="kpi__label">Productos</div><div class="kpi__value">${total}</div></div>
+        <div class="kpi"><div class="kpi__label">Stock bajo</div><div class="kpi__value" style="color:#c0392b">${bajos}</div></div>
+        <div class="kpi"><div class="kpi__label">Valor inventario</div><div class="kpi__value">$${valorTotal.toFixed(2)}</div></div>
+        <div class="kpi"><div class="kpi__label">En nivel OK</div><div class="kpi__value" style="color:#1a7a4a">${total-bajos}</div></div>`;
+    }
+
+    function renderList(){
+      const list = document.getElementById('invList');
+      if(!list) return;
+      const inv = Store.getInventory();
+      if(!inv.length){ list.innerHTML='<p class="muted">Sin productos.</p>'; return; }
+      list.innerHTML = inv.map(i=>{
+        const bajo = Number(i.stock) <= Number(i.stockMin);
+        const pct = Math.min(100, Math.round((Number(i.stock)/Math.max(Number(i.stockMin)*2,1))*100));
+        return `<div class="item">
+          <div class="item__left" style="flex:1">
+            <div class="item__title">${i.nombre}</div>
+            <div class="item__meta">
+              <span class="pill">${i.categoria}</span>
+              ${i.proveedor?`<span class="pill">${i.proveedor}</span>`:''}
+              <span class="pill">$${Number(i.precio).toFixed(2)}/u</span>
+            </div>
+            <div style="margin-top:8px;font-size:13px;color:var(--muted)">
+              Stock: <strong style="color:#3a2e2e">${i.stock}</strong> / mín ${i.stockMin}
+            </div>
+            <div class="stock-bar-bg"><div class="stock-bar-fill" style="width:${pct}%;background:${bajo?'#c0392b':'#2ecc71'}"></div></div>
+          </div>
+          <div class="item__right" style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+            <span class="${bajo?'badge-low':'badge-ok'}">${bajo?'Stock bajo':'OK'}</span>
+            <div style="display:flex;gap:6px;align-items:center">
+              <button class="btn btn--ghost btn--small" data-minus="${i.id}" title="Restar 1">−</button>
+              <span style="font-size:14px;font-weight:700;min-width:24px;text-align:center">${i.stock}</span>
+              <button class="btn btn--ghost btn--small" data-plus="${i.id}" title="Sumar 1">+</button>
+            </div>
+            <button class="btn btn--ghost btn--small" style="color:#c25;border-color:#c25" data-del="${i.id}">Eliminar</button>
+          </div>
+        </div>`;
+      }).join('');
+
+      list.querySelectorAll('[data-plus]').forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          const item = Store.getInventory().find(x=>x.id===btn.dataset.plus);
+          if(item){ Store.updateInventoryItem(item.id,{stock:Number(item.stock)+1}); renderList(); renderKpis(); }
+        });
+      });
+      list.querySelectorAll('[data-minus]').forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          const item = Store.getInventory().find(x=>x.id===btn.dataset.minus);
+          if(item && Number(item.stock)>0){ Store.updateInventoryItem(item.id,{stock:Number(item.stock)-1}); renderList(); renderKpis(); }
+        });
+      });
+      list.querySelectorAll('[data-del]').forEach(btn=>{
+        btn.addEventListener('click', ()=>{ if(confirm('¿Eliminar este producto?')){ Store.deleteInventoryItem(btn.dataset.del); renderList(); renderKpis(); } });
+      });
+    }
+
+    const form = document.getElementById('invForm');
+    const msg  = document.getElementById('invMsg');
+    form?.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const fd = new FormData(form);
+      Store.addInventoryItem({
+        id: crypto.randomUUID(),
+        nombre:    fd.get('nombre'),
+        categoria: fd.get('categoria'),
+        proveedor: fd.get('proveedor')||'',
+        stock:     Number(fd.get('stock')),
+        stockMin:  Number(fd.get('stockMin')),
+        precio:    Number(fd.get('precio'))
+      });
+      if(msg){ msg.textContent='✅ Producto agregado.'; msg.style.color='#1a7a4a'; }
+      form.reset(); renderList(); renderKpis();
+    });
+
+    document.getElementById('exportInv')?.addEventListener('click', ()=>{
+      const csv = Store.exportInventoryCSV();
+      const blob = new Blob([csv],{type:'text/csv;charset=utf-8;'});
+      const url = URL.createObjectURL(blob); const a=document.createElement('a');
+      a.href=url; a.download='inventario_emichic.csv';
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+
+    renderKpis();
+    renderList();
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EMI CHIC | Gabinete de belleza</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar__inner">
+      <a class="brand" href="index.html" aria-label="EMI CHIC">
+        <img src="assets/logo.jpg" alt="EMI CHIC" />
+      </a>
+      <nav class="nav" aria-label="Navegación principal">
+        <a href="index.html" class="nav__link is-active">Inicio</a>
+        <a href="servicios.html" class="nav__link">Servicios</a>
+        <a href="reservas.html" class="nav__link">Reservas</a>
+        <a href="login.html" class="nav__link">Admin</a>
+      </nav>
+      <button class="nav__toggle" id="navToggle" aria-label="Abrir menú">☰</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap hero__inner">
+        <div>
+          <p class="badge">Sauces 9 • Atención personalizada</p>
+          <h1>EMI CHIC</h1>
+          <p class="lead">
+            Gabinete de belleza para damas: manicura y pedicura (normal y permanente),
+            alisados, tratamientos capilares, tinturados, corte de cabello y más.
+          </p>
+          <div class="cta">
+            <a class="btn" href="reservas.html">Agendar cita</a>
+            <a class="btn btn--ghost" href="servicios.html">Ver servicios</a>
+          </div>
+          <div class="meta">
+            <div class="meta__item">
+              <strong>Horario</strong>
+              <span>Lun–Sáb • 09:00–19:00</span>
+            </div>
+            <div class="meta__item">
+              <strong>Ubicación</strong>
+              <span>Sauces 9, Mz. L 13, Villa 10</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero__card card" role="region" aria-label="Resumen rápido">
+          <h2 class="h3">Promos del mes</h2>
+          <ul class="list">
+            <li>Manicura + esmalte semipermanente</li>
+            <li>Tratamiento capilar hidratante</li>
+            <li>Combo tinturado + corte</li>
+          </ul>
+          <a class="btn btn--small" id="whatsBtn" href="#" rel="noopener">WhatsApp</a>
+          <p class="fine"> <code></code></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="grid3">
+          <article class="card">
+            <h3>Higiene & calidad</h3>
+            <p>Procedimientos de calidad bajo normas de higiene y técnicas modernas.</p>
+          </article>
+          <article class="card">
+            <h3>Trato cercano</h3>
+            <p>Cercanía con clientas del sector y atención personalizada.</p>
+          </article>
+          <article class="card">
+            <h3>Tendencias</h3>
+            <p>Diseños y estilos actualizados en uñas y colorimetría.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--alt">
+      <div class="wrap">
+        <div class="split">
+          <div>
+            <h2>Galería</h2>
+            <p class="muted">Nuestros mejores trabajos y estilos.</p>
+            <div class="gallery" id="gallery">
+              <img src="assets/foto1.jpeg" alt="Trabajo EMI CHIC 1" class="gallery-img">
+              <img src="assets/foto2.jpeg" alt="Trabajo EMI CHIC 2" class="gallery-img">
+              <img src="assets/foto3.jpeg" alt="Trabajo EMI CHIC 3" class="gallery-img">
+              <img src="assets/foto4.jpeg" alt="Trabajo EMI CHIC 4" class="gallery-img">
+              <img src="assets/foto5.jpeg" alt="Trabajo EMI CHIC 5" class="gallery-img">
+              <img src="assets/foto6.jpeg" alt="Trabajo EMI CHIC 6" class="gallery-img">
+            </div>
+          </div>
+          <div>
+            <h2>Opiniones</h2>
+            <div class="reviews" id="reviews"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="contact">
+          <div>
+            <h2>Contacto</h2>
+            <p class="muted">¿Dudas? Escríbenos o agenda tu cita.</p>
+            <ul class="info">
+              <li><strong>Dirección:</strong> Sauces 9, Mz. L 13, Villa 10</li>
+              <li><strong>Atención:</strong> Lun–Sáb 09:00–19:00</li>
+              <li><strong>Redes:</strong> Instagram / Facebook (agrega tus links)</li>
+            </ul>
+          </div>
+          <form class="form card" id="contactForm">
+            <label>Nombre
+              <input required name="nombre" placeholder="Tu nombre" />
+            </label>
+            <label>Teléfono
+              <input required name="telefono" placeholder="Ej: 0999999999" />
+            </label>
+            <label>Mensaje
+              <textarea required name="mensaje" rows="4" placeholder="¿Qué servicio necesitas?"></textarea>
+            </label>
+            <button class="btn" type="submit">Enviar</button>
+            <p class="fine" id="contactMsg" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer__inner">
+      <span>© 2026 EMI CHIC</span>
+      <span class="muted">Sitio demo para entrega</span>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

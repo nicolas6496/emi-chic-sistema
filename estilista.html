@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Portal Estilista | EMI CHIC</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .tab-bar{display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap}
+    .tab-btn{padding:10px 18px;border-radius:12px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-size:14px;font-weight:500;transition:all .2s}
+    .tab-btn.active,.tab-btn:hover{background:rgba(212,154,154,.12);color:var(--accent2);border-color:rgba(212,154,154,.35)}
+    .tab-panel{display:none}.tab-panel.active{display:block}
+    .badge-conf  {background:#d4f5e2;color:#1a7a4a;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600}
+    .badge-pend  {background:#fff3cd;color:#856404;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600}
+    .badge-done  {background:#e8e0ff;color:#5b21b6;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600}
+    .kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px}
+    .kpi{background:#fff;border:1px solid var(--border);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow)}
+    .kpi__label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+    .kpi__value{font-size:26px;font-weight:700;color:#3a2e2e;margin:4px 0 0}
+    .today-header{background:linear-gradient(135deg,rgba(212,154,154,.15),rgba(212,154,154,.05));border:1px solid rgba(212,154,154,.25);border-radius:16px;padding:16px 20px;margin-bottom:20px;display:flex;align-items:center;gap:12px}
+    @media(max-width:700px){.kpi-row{grid-template-columns:1fr 1fr}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar__inner">
+      <a class="brand" href="index.html"><img src="assets/logo.jpg" alt="EMI CHIC" /></a>
+      <nav class="nav" aria-label="Navegación principal">
+        <a href="index.html" class="nav__link">Inicio</a>
+        <a href="estilista.html" class="nav__link is-active">Mi Panel</a>
+      </nav>
+      <button class="nav__toggle" id="navToggle" aria-label="Abrir menú">☰</button>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="wrap">
+      <div class="pagehead" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+        <div>
+          <h1>Panel Estilista</h1>
+          <p class="muted" id="welcomeMsg">Bienvenida</p>
+        </div>
+        <button id="btnLogout" class="btn btn--small btn--ghost">Cerrar sesión</button>
+      </div>
+
+      <!-- KPIs del día -->
+      <div class="kpi-row" id="estiKpis"></div>
+
+      <!-- Alerta del día -->
+      <div class="today-header">
+        <div style="font-size:32px">📅</div>
+        <div>
+          <strong style="font-size:15px;color:#3a2e2e">Citas de hoy</strong>
+          <div class="muted" style="font-size:13px" id="fechaHoy"></div>
+        </div>
+      </div>
+
+      <!-- TABS -->
+      <div class="tab-bar">
+        <button class="tab-btn active" data-tab="hoy">🗓️ Citas del día</button>
+        <button class="tab-btn" data-tab="todas">📋 Todas las citas</button>
+        <button class="tab-btn" data-tab="registrar">✅ Registrar servicio</button>
+        <button class="tab-btn" data-tab="historial">🕐 Historial</button>
+      </div>
+
+      <!-- TAB: CITAS HOY -->
+      <div class="tab-panel active" id="tab-hoy">
+        <div class="card">
+          <h2 class="h3">Agenda de hoy</h2>
+          <div class="listbox" id="citasHoy"></div>
+        </div>
+      </div>
+
+      <!-- TAB: TODAS LAS CITAS -->
+      <div class="tab-panel" id="tab-todas">
+        <div class="card">
+          <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center">
+            <h2 class="h3" style="margin:0">Todas las citas</h2>
+            <select id="filtroEstado" class="input" style="max-width:160px;padding:8px 12px;font-size:13px">
+              <option value="">Todos los estados</option>
+              <option>Confirmada</option>
+              <option>Completada</option>
+              <option>Pendiente</option>
+            </select>
+          </div>
+          <div class="listbox" id="todasCitas"></div>
+        </div>
+      </div>
+
+      <!-- TAB: REGISTRAR SERVICIO REALIZADO -->
+      <div class="tab-panel" id="tab-registrar">
+        <div class="split">
+          <form class="form card" id="servicioForm">
+            <h2 class="h3">Registrar servicio realizado</h2>
+            <label>Nombre de la clienta
+              <input required name="clienteNombre" id="regCliente" placeholder="Nombre completo"/>
+            </label>
+            <label>Servicio realizado
+              <select required name="servicio" id="regServicio"></select>
+            </label>
+            <div class="row2">
+              <label>Fecha
+                <input required type="date" name="fecha" id="regFecha"/>
+              </label>
+              <label>Precio cobrado (USD)
+                <input required type="number" step="0.01" name="precio" id="regPrecio" placeholder="0.00"/>
+              </label>
+            </div>
+            <label>Preferencias de la clienta
+              <input name="preferencias" placeholder="Ej: color rojo, cabello largo..."/>
+            </label>
+            <label>Notas del servicio
+              <textarea name="notas" rows="3" placeholder="Observaciones importantes..."></textarea>
+            </label>
+            <button class="btn" type="submit">Guardar en historial</button>
+            <p class="fine" id="regMsg" aria-live="polite"></p>
+          </form>
+
+          <div class="card">
+            <h2 class="h3">¿Para qué sirve?</h2>
+            <p class="muted" style="font-size:14px;line-height:1.6">Registrar cada servicio realizado permite llevar un <strong>historial completo</strong> de cada clienta: sus preferencias, servicios frecuentes y observaciones importantes para la próxima visita.</p>
+            <div style="margin-top:14px;padding:14px;background:#faf5f5;border-radius:12px;border:1px solid var(--border)">
+              <p class="fine" style="margin:0;line-height:1.7"><strong>Beneficios:</strong><br>
+              ✅ Recordar preferencias<br>
+              ✅ Ofrecer servicio personalizado<br>
+              ✅ Controlar la frecuencia de visitas<br>
+              ✅ Fidelizar a las clientas</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: HISTORIAL -->
+      <div class="tab-panel" id="tab-historial">
+        <div class="card">
+          <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center">
+            <h2 class="h3" style="margin:0">Historial de servicios</h2>
+            <input id="buscarCliente" class="input" style="max-width:220px;padding:8px 12px;font-size:13px" placeholder="Buscar por nombre..."/>
+          </div>
+          <div class="listbox" id="historialList"></div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer__inner">
+      <span>© 2026 EMI CHIC</span>
+      <span class="muted">Portal Estilista</span>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/store.js"></script>
+  <script>
+  const _u = sessionStorage.getItem('emiUser');
+  if(!_u){ window.location.href='login.html'; }
+  else if(JSON.parse(_u).rol==='admin'){ window.location.href='admin.html'; }
+
+  (function(){
+    const user = JSON.parse(_u);
+    document.getElementById('welcomeMsg').textContent = 'Bienvenida, ' + user.nombre + ' ✂️';
+
+    // Fecha de hoy
+    const hoy = new Date();
+    const pad = n=>String(n).padStart(2,'0');
+    const todayISO = `${hoy.getFullYear()}-${pad(hoy.getMonth()+1)}-${pad(hoy.getDate())}`;
+    const todayFmt = hoy.toLocaleDateString('es-ES',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+    document.getElementById('fechaHoy').textContent = todayFmt.charAt(0).toUpperCase()+todayFmt.slice(1);
+
+    const f = document.getElementById('regFecha');
+    if(f) f.value = todayISO;
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-'+btn.dataset.tab)?.classList.add('active');
+        if(btn.dataset.tab==='hoy')       renderHoy();
+        if(btn.dataset.tab==='todas')     renderTodas();
+        if(btn.dataset.tab==='registrar') fillServicioSelect();
+        if(btn.dataset.tab==='historial') renderHistorial();
+      });
+    });
+
+    // ── KPIs ─────────────────────────────────────────
+    function renderKpis(){
+      const bookings = Store.getBookings();
+      const hoyCount = bookings.filter(b=>b.fecha===todayISO).length;
+      const completadas = bookings.filter(b=>b.estado==='Completada').length;
+      const history = Store.getHistory();
+      const kpi = document.getElementById('estiKpis');
+      if(kpi) kpi.innerHTML=`
+        <div class="kpi"><div class="kpi__label">Citas hoy</div><div class="kpi__value">${hoyCount}</div></div>
+        <div class="kpi"><div class="kpi__label">Completadas</div><div class="kpi__value" style="color:#1a7a4a">${completadas}</div></div>
+        <div class="kpi"><div class="kpi__label">Servicios registrados</div><div class="kpi__value">${history.length}</div></div>`;
+    }
+
+    function citaItem(b, showComplete=false){
+      const estado = b.estado||'Confirmada';
+      const badgeClass = estado==='Completada'?'badge-done': estado==='Pendiente'?'badge-pend':'badge-conf';
+      return `<div class="item">
+        <div class="item__left">
+          <div class="item__title">${b.servicio}</div>
+          <div class="item__meta"><span class="pill">${b.fecha}</span><span class="pill">${b.hora||''}</span></div>
+          <div class="item__meta">${b.nombre} · ${b.telefono}</div>
+          ${b.notas?`<div class="item__meta">Notas: ${b.notas}</div>`:''}
+        </div>
+        <div class="item__right" style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+          <span class="${badgeClass}">${estado}</span>
+          ${showComplete && estado!=='Completada'?`<button class="btn btn--small" data-complete="${b.id}">Marcar completada</button>`:''}
+        </div>
+      </div>`;
+    }
+
+    // ── CITAS HOY ────────────────────────────────────
+    function renderHoy(){
+      const list = document.getElementById('citasHoy');
+      if(!list) return;
+      const citas = Store.getBookings().filter(b=>b.fecha===todayISO);
+      if(!citas.length){ list.innerHTML='<p class="muted">No hay citas programadas para hoy.</p>'; return; }
+      list.innerHTML = citas.map(b=>citaItem(b,true)).join('');
+      list.querySelectorAll('[data-complete]').forEach(btn=>{
+        btn.addEventListener('click',()=>{
+          Store.updateBookingStatus(btn.dataset.complete,'Completada');
+          renderHoy(); renderKpis();
+        });
+      });
+    }
+
+    // ── TODAS LAS CITAS ──────────────────────────────
+    function renderTodas(){
+      const list = document.getElementById('todasCitas');
+      if(!list) return;
+      const filtro = document.getElementById('filtroEstado')?.value||'';
+      let citas = Store.getBookings();
+      if(filtro) citas = citas.filter(b=>(b.estado||'Confirmada')===filtro);
+      if(!citas.length){ list.innerHTML='<p class="muted">Sin citas.</p>'; return; }
+      list.innerHTML = citas.slice(0,30).map(b=>citaItem(b,true)).join('');
+      list.querySelectorAll('[data-complete]').forEach(btn=>{
+        btn.addEventListener('click',()=>{ Store.updateBookingStatus(btn.dataset.complete,'Completada'); renderTodas(); renderKpis(); });
+      });
+    }
+    document.getElementById('filtroEstado')?.addEventListener('change', renderTodas);
+
+    // ── REGISTRAR SERVICIO ───────────────────────────
+    function fillServicioSelect(){
+      const sel = document.getElementById('regServicio');
+      const priceEl = document.getElementById('regPrecio');
+      if(!sel) return;
+      sel.innerHTML = Store.getServices().map(s=>`<option value="${s.nombre}" data-precio="${s.precio}">${s.nombre} — $${Number(s.precio).toFixed(2)}</option>`).join('');
+      const updatePrice=()=>{ const o=sel.options[sel.selectedIndex]; if(o&&priceEl) priceEl.value=parseFloat(o.dataset.precio).toFixed(2); };
+      sel.removeEventListener('change',updatePrice);
+      sel.addEventListener('change',updatePrice);
+      updatePrice();
+    }
+
+    const sForm = document.getElementById('servicioForm');
+    const sMsg  = document.getElementById('regMsg');
+    sForm?.addEventListener('submit',e=>{
+      e.preventDefault();
+      const fd = new FormData(sForm);
+      Store.addHistory({
+        id: crypto.randomUUID(),
+        clienteNombre: fd.get('clienteNombre'),
+        servicio:      fd.get('servicio'),
+        fecha:         fd.get('fecha'),
+        estilista:     user.nombre,
+        precio:        Number(fd.get('precio')),
+        preferencias:  fd.get('preferencias')||'',
+        notas:         fd.get('notas')||''
+      });
+      if(sMsg){ sMsg.textContent='✅ Servicio registrado en historial.'; sMsg.style.color='#1a7a4a'; }
+      sForm.reset(); fillServicioSelect(); renderKpis();
+      const f2=document.getElementById('regFecha'); if(f2) f2.value=todayISO;
+    });
+
+    // ── HISTORIAL ────────────────────────────────────
+    function renderHistorial(filtro=''){
+      const list = document.getElementById('historialList');
+      if(!list) return;
+      let hist = Store.getHistory();
+      if(filtro) hist = hist.filter(h=>h.clienteNombre.toLowerCase().includes(filtro.toLowerCase()));
+      if(!hist.length){ list.innerHTML='<p class="muted">Sin registros en el historial.</p>'; return; }
+      list.innerHTML = hist.slice(0,30).map(h=>`
+        <div class="item">
+          <div class="item__left">
+            <div class="item__title">${h.clienteNombre}</div>
+            <div class="item__meta"><span class="pill">${h.servicio}</span><span class="pill">${h.fecha}</span></div>
+            ${h.preferencias?`<div class="item__meta">Preferencias: <em>${h.preferencias}</em></div>`:''}
+            ${h.notas?`<div class="item__meta">Notas: ${h.notas}</div>`:''}
+            <div class="item__meta">Estilista: ${h.estilista||'—'}</div>
+          </div>
+          <div class="item__right" style="text-align:right">
+            <strong style="color:var(--accent2)">$${Number(h.precio).toFixed(2)}</strong>
+          </div>
+        </div>`).join('');
+    }
+
+    document.getElementById('buscarCliente')?.addEventListener('input',e=>renderHistorial(e.target.value));
+
+    // Logout
+    document.getElementById('btnLogout')?.addEventListener('click',()=>{
+      sessionStorage.removeItem('emiUser'); window.location.href='login.html';
+    });
+
+    // Init
+    renderKpis(); renderHoy(); fillServicioSelect();
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Reservas | EMI CHIC</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar__inner">
+      <a class="brand" href="index.html"><img src="assets/logo.jpg" alt="EMI CHIC" /></a>
+      <nav class="nav" aria-label="Navegación principal">
+        <a href="index.html" class="nav__link">Inicio</a>
+        <a href="servicios.html" class="nav__link">Servicios</a>
+        <a href="reservas.html" class="nav__link is-active">Reservas</a>
+        <a href="admin.html" class="nav__link">Admin</a>
+      </nav>
+      <button class="nav__toggle" id="navToggle" aria-label="Abrir menú">☰</button>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="wrap">
+      <div class="pagehead">
+        <h1>Agendar cita</h1>
+        <p class="muted">La reserva se guarda en el navegador (modo entrega). Exporta CSV desde Admin.</p>
+      </div>
+
+      <div class="split">
+        <form class="form card" id="bookingForm">
+          <h2 class="h3">Datos de la cita</h2>
+
+          <label>Nombre
+            <input required name="nombre" placeholder="Tu nombre"/>
+          </label>
+
+          <label>Teléfono
+            <input required name="telefono" placeholder="Ej: 0999999999"/>
+          </label>
+
+          <label>Servicio
+            <select required name="servicio" id="bookingService"></select>
+          </label>
+
+          <div class="row2">
+            <label>Fecha
+              <input required type="date" name="fecha" id="bookingDate"/>
+            </label>
+            <label>Hora
+              <input required type="time" name="hora" id="bookingTime"/>
+            </label>
+          </div>
+
+          <label>Notas (opcional)
+            <textarea name="notas" rows="3" placeholder="Ej: semipermanente color rojo, cabello largo..."></textarea>
+          </label>
+
+          <button class="btn" type="submit">Confirmar reserva</button>
+          <p class="fine" id="bookingMsg" aria-live="polite"></p>
+        </form>
+
+        <section class="card">
+          <h2 class="h3">Mis reservas</h2>
+          <p class="muted">Aquí verás tus reservas guardadas.</p>
+          <div id="bookingsList" class="listbox"></div>
+          <div class="cta">
+            <button class="btn btn--ghost btn--small" id="clearBookings">Borrar todo</button>
+            <a class="btn btn--small" id="whatsBtn2" href="#" rel="noopener">Confirmar por WhatsApp</a>
+          </div>
+          <p class="fine">Tip: para entregar, crea 2–3 reservas y toma capturas.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer__inner">
+      <span>© 2026 EMI CHIC</span>
+      <span class="muted">Sistema de reservas</span>
+    </div>
+  </footer>
+
+  <script>
+  // Guard: requiere sesión
+  if(!sessionStorage.getItem("emiUser")){ window.location.href="login.html"; }
+</script>
+<script src="js/config.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/reservas.js"></script>
+</body>
+</html>

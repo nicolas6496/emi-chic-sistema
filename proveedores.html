@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Proveedores | EMI CHIC</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .prov-card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:20px;box-shadow:var(--shadow);transition:transform .2s}
+    .prov-card:hover{transform:translateY(-2px)}
+    .prov-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:4px}
+    .prov-avatar{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#d49a9a,#c28585);display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;font-weight:700;flex-shrink:0}
+    .kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px}
+    .kpi{background:#fff;border:1px solid var(--border);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow)}
+    .kpi__label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+    .kpi__value{font-size:26px;font-weight:700;color:#3a2e2e;margin:4px 0 0}
+    .modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100;align-items:center;justify-content:center}
+    .modal-bg.open{display:flex}
+    .modal{background:#fff;border-radius:20px;padding:28px;max-width:500px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+    @media(max-width:700px){.prov-grid{grid-template-columns:1fr}.kpi-row{grid-template-columns:1fr 1fr}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar__inner">
+      <a class="brand" href="index.html"><img src="assets/logo.jpg" alt="EMI CHIC" /></a>
+      <nav class="nav" aria-label="Navegación principal">
+        <a href="index.html" class="nav__link">Inicio</a>
+        <a href="servicios.html" class="nav__link">Servicios</a>
+        <a href="reservas.html" class="nav__link">Reservas</a>
+        <a href="inventario.html" class="nav__link">Inventario</a>
+        <a href="proveedores.html" class="nav__link is-active">Proveedores</a>
+        <a href="pagos.html" class="nav__link">Pagos</a>
+        <a href="admin.html" class="nav__link">Admin</a>
+      </nav>
+      <button class="nav__toggle" id="navToggle" aria-label="Abrir menú">☰</button>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="wrap">
+      <div class="pagehead" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+        <div>
+          <h1>Gestión de Proveedores</h1>
+          <p class="muted">Directorio de empresas y contactos que abastecen el gabinete.</p>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn--ghost btn--small" id="exportProv">Exportar CSV</button>
+          <button class="btn btn--small" id="btnNuevo">+ Nuevo proveedor</button>
+        </div>
+      </div>
+
+      <div class="kpi-row" id="provKpis"></div>
+
+      <div class="prov-grid" id="provGrid"></div>
+    </div>
+  </main>
+
+  <!-- Modal agregar/editar -->
+  <div class="modal-bg" id="modalBg">
+    <div class="modal">
+      <h2 class="h3" id="modalTitle" style="margin-bottom:16px">Nuevo proveedor</h2>
+      <form class="form" id="provForm">
+        <input type="hidden" name="id" id="provId"/>
+        <div class="row2">
+          <label>Nombre empresa
+            <input required name="nombre" id="fNombre" placeholder="Ej: BeautyPro"/>
+          </label>
+          <label>Categoría
+            <select required name="categoria" id="fCategoria">
+              <option>Uñas</option>
+              <option>Cabello</option>
+              <option>General</option>
+            </select>
+          </label>
+        </div>
+        <div class="row2">
+          <label>Contacto
+            <input name="contacto" id="fContacto" placeholder="Nombre del vendedor"/>
+          </label>
+          <label>Teléfono
+            <input name="telefono" id="fTelefono" placeholder="0999999999"/>
+          </label>
+        </div>
+        <label>Email
+          <input type="email" name="email" id="fEmail" placeholder="ventas@empresa.com"/>
+        </label>
+        <label>Dirección
+          <input name="direccion" id="fDireccion" placeholder="Ciudad, sector"/>
+        </label>
+        <label>Notas
+          <textarea name="notas" id="fNotas" rows="2" placeholder="Condiciones de pago, observaciones..."></textarea>
+        </label>
+        <div style="display:flex;gap:10px;margin-top:4px">
+          <button class="btn" type="submit" style="flex:1">Guardar</button>
+          <button class="btn btn--ghost" type="button" id="btnCancelar">Cancelar</button>
+        </div>
+        <p class="fine" id="provMsg" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="wrap footer__inner">
+      <span>© 2026 EMI CHIC</span>
+      <span class="muted">Gestión de Proveedores</span>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/store.js"></script>
+  <script>
+  const _u = sessionStorage.getItem('emiUser');
+  if(!_u){ window.location.href='login.html'; }
+  else if(JSON.parse(_u).rol!=='admin'){ window.location.href = JSON.parse(_u).rol==='estilista'?'estilista.html':'usuario.html'; }
+
+  (function(){
+    const INITIALS = n => (n||'?').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    const CAT_COLORS = {'Uñas':'#d49a9a','Cabello':'#8ec0c0','General':'#c0b88e'};
+
+    function renderKpis(){
+      const provs = Store.getProviders();
+      const inv   = Store.getInventory();
+      const cats  = [...new Set(provs.map(p=>p.categoria))].length;
+      const kpi   = document.getElementById('provKpis');
+      if(kpi) kpi.innerHTML=`
+        <div class="kpi"><div class="kpi__label">Proveedores</div><div class="kpi__value">${provs.length}</div></div>
+        <div class="kpi"><div class="kpi__label">Categorías</div><div class="kpi__value">${cats}</div></div>
+        <div class="kpi"><div class="kpi__label">Productos asociados</div><div class="kpi__value">${inv.length}</div></div>`;
+    }
+
+    function renderGrid(){
+      const grid  = document.getElementById('provGrid');
+      const provs = Store.getProviders();
+      if(!provs.length){ grid.innerHTML='<p class="muted">Sin proveedores registrados.</p>'; return; }
+      const inv = Store.getInventory();
+      grid.innerHTML = provs.map(p=>{
+        const prodCount = inv.filter(i=>i.proveedorId===p.id||i.proveedor===p.nombre).length;
+        const color = CAT_COLORS[p.categoria]||'#ccc';
+        return `<div class="prov-card">
+          <div style="display:flex;gap:14px;align-items:flex-start;margin-bottom:14px">
+            <div class="prov-avatar" style="background:linear-gradient(135deg,${color},${color}cc)">${INITIALS(p.nombre)}</div>
+            <div style="flex:1;min-width:0">
+              <div style="font-weight:700;font-size:15px;color:#3a2e2e">${p.nombre}</div>
+              <div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap">
+                <span class="pill">${p.categoria}</span>
+                ${prodCount?`<span class="pill">${prodCount} producto${prodCount>1?'s':''}</span>`:''}
+              </div>
+            </div>
+          </div>
+          <div style="display:grid;gap:6px;font-size:13px;color:var(--muted)">
+            ${p.contacto?`<div>👤 ${p.contacto}</div>`:''}
+            ${p.telefono?`<div>📞 <a href="tel:${p.telefono}" style="color:var(--accent2)">${p.telefono}</a></div>`:''}
+            ${p.email?`<div>✉️ <a href="mailto:${p.email}" style="color:var(--accent2)">${p.email}</a></div>`:''}
+            ${p.direccion?`<div>📍 ${p.direccion}</div>`:''}
+            ${p.notas?`<div style="margin-top:6px;padding:8px;background:#faf5f5;border-radius:8px;color:var(--muted);font-style:italic">${p.notas}</div>`:''}
+          </div>
+          <div style="display:flex;gap:8px;margin-top:14px">
+            <button class="btn btn--ghost btn--small" style="flex:1" data-edit="${p.id}">✏️ Editar</button>
+            <button class="btn btn--ghost btn--small" style="color:#c25;border-color:#c25" data-del="${p.id}">Eliminar</button>
+          </div>
+        </div>`;
+      }).join('');
+
+      grid.querySelectorAll('[data-edit]').forEach(btn=>{
+        btn.addEventListener('click',()=>openModal(btn.dataset.edit));
+      });
+      grid.querySelectorAll('[data-del]').forEach(btn=>{
+        btn.addEventListener('click',()=>{
+          if(confirm('¿Eliminar este proveedor?')){ Store.deleteProvider(btn.dataset.del); renderGrid(); renderKpis(); }
+        });
+      });
+    }
+
+    // Modal
+    const modalBg   = document.getElementById('modalBg');
+    const provForm  = document.getElementById('provForm');
+    const provMsg   = document.getElementById('provMsg');
+    const modalTitle= document.getElementById('modalTitle');
+
+    function openModal(id=null){
+      provForm.reset(); provMsg.textContent='';
+      if(id){
+        const p = Store.getProviders().find(x=>x.id===id);
+        if(!p) return;
+        modalTitle.textContent='Editar proveedor';
+        document.getElementById('provId').value       = p.id;
+        document.getElementById('fNombre').value      = p.nombre;
+        document.getElementById('fCategoria').value   = p.categoria;
+        document.getElementById('fContacto').value    = p.contacto||'';
+        document.getElementById('fTelefono').value    = p.telefono||'';
+        document.getElementById('fEmail').value       = p.email||'';
+        document.getElementById('fDireccion').value   = p.direccion||'';
+        document.getElementById('fNotas').value       = p.notas||'';
+      } else {
+        modalTitle.textContent='Nuevo proveedor';
+        document.getElementById('provId').value='';
+      }
+      modalBg.classList.add('open');
+    }
+    function closeModal(){ modalBg.classList.remove('open'); }
+
+    document.getElementById('btnNuevo')?.addEventListener('click',()=>openModal());
+    document.getElementById('btnCancelar')?.addEventListener('click',closeModal);
+    modalBg.addEventListener('click',e=>{ if(e.target===modalBg) closeModal(); });
+
+    provForm?.addEventListener('submit',e=>{
+      e.preventDefault();
+      const fd  = new FormData(provForm);
+      const id  = fd.get('id');
+      const data = {
+        nombre:    fd.get('nombre'),
+        categoria: fd.get('categoria'),
+        contacto:  fd.get('contacto')||'',
+        telefono:  fd.get('telefono')||'',
+        email:     fd.get('email')||'',
+        direccion: fd.get('direccion')||'',
+        notas:     fd.get('notas')||''
+      };
+      if(id){ Store.updateProvider(id,data); }
+      else   { Store.addProvider({id:crypto.randomUUID(),...data}); }
+      closeModal(); renderGrid(); renderKpis();
+    });
+
+    // Export
+    document.getElementById('exportProv')?.addEventListener('click',()=>{
+      const csv=Store.exportProvidersCSV();
+      const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+      const url=URL.createObjectURL(blob); const a=document.createElement('a');
+      a.href=url; a.download='proveedores_emichic.csv';
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+
+    renderKpis(); renderGrid();
+  })();
+  </script>
+</body>
+</html>
